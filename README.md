@@ -1,12 +1,15 @@
 # DenseGNN-torch
 
-Self-contained PyTorch reproduction of the DenseGNN Matbench experiments from
-Du et al., npj Computational Materials 2024.
+PyTorch reproduction of the DenseGNN Matbench experiments from Du et al.,
+npj Computational Materials 2024.
 
-This repository is organized as a standalone GitHub project. The accepted
-reproduction path does not import sibling checkouts such as `DenseGNN` or
-`kgcnn-torch`; the small source-compatible utilities needed from those projects
-have been vendored or reimplemented inside this package.
+DenseGNN is a graph neural network for crystal property prediction. It encodes
+periodic crystal structures with source-style periodic neighbor graphs,
+geometric edge features, element descriptors, and local site fingerprints, then
+uses dense message passing and graph-level pooling for Matbench regression
+tasks. This repository contains the model, preprocessing, public Matbench data
+loading, and accepted 5-fold reproduction scripts needed to run the benchmark
+experiments end to end.
 
 ## Repository Layout
 
