@@ -1,0 +1,12 @@
+torch
+torch-geometric
+numpy
+scipy
+pandas
+scikit-learn
+networkx
+pymatgen
+matminer
+ase
+tqdm
+joblib

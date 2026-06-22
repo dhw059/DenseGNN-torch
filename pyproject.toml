@@ -1,0 +1,35 @@
+[build-system]
+requires = ["setuptools>=61", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "densegnn-torch"
+version = "0.1.0"
+description = "Self-contained PyTorch reproduction of DenseGNN Matbench experiments"
+readme = "README.md"
+requires-python = ">=3.10"
+authors = [{ name = "Duhongwei" }]
+dependencies = [
+  "ase",
+  "joblib",
+  "matminer",
+  "networkx",
+  "numpy",
+  "pandas",
+  "pymatgen",
+  "scikit-learn",
+  "scipy",
+  "torch",
+  "torch-geometric",
+  "tqdm",
+]
+
+[project.optional-dependencies]
+dev = ["pytest"]
+official = ["matbench"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+densegnn_torch = ["resources/*.csv"]
