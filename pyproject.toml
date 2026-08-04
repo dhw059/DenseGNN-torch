@@ -27,6 +27,7 @@ dependencies = [
 [project.optional-dependencies]
 dev = ["pytest"]
 official = ["matbench"]
+polymer = ["rdkit>=2022.9"]
 
 [tool.setuptools.packages.find]
 where = ["src"]

@@ -15,6 +15,10 @@ This repository contains the self-contained DenseGNN PyTorch reproduction path.
 - `src/densegnn_torch/data/download.py`: public Matbench JSON/GZ downloader.
 - `src/densegnn_torch/data/matbench.py`: self-contained Matbench dataset loader.
 - `src/densegnn_torch/data/periodic.py`: vendored periodic neighbor helper.
+- `src/densegnn_torch/data/polymer.py`: validated PSMILES-to-periodic-graph
+  conversion and CSV dataset loader.
+- `src/densegnn_torch/models/polymer.py`: DenseGNN edge configuration for
+  topological, 2D, or 3D polymer graphs.
 - `src/densegnn_torch/preprocessing/crystal_graph.py`: minimal
   source-compatible KNNUnitCell graph builder.
 - `src/densegnn_torch/preprocessing/densegnn_knn12.py`: KNN12 graph cache.
@@ -29,6 +33,12 @@ This repository contains the self-contained DenseGNN PyTorch reproduction path.
 - `scripts/run_phonons_source_ref5.sh`
 - `scripts/run_remaining3_5folds_depth5.sh`
 
+## Polymer Examples
+
+- `examples/polymer_quickstart.py`: PSMILES conversion and model forward pass.
+- `examples/train_polymer_csv.py`: minimal single-target CSV training loop.
+- `docs/POLYMER_INPUT.md`: representation rationale, limitations, and sources.
+
 ## Audit Evidence
 
 - `docs/reproduction_audit/`: copied audit reports.
@@ -38,9 +48,12 @@ This repository contains the self-contained DenseGNN PyTorch reproduction path.
 - `tests/test_smoke_imports.py`: import/resource smoke tests.
 - `tests/test_data_download.py`: local Matbench JSON/GZ parser test.
 - `tests/test_reproduction_smoke.py`: synthetic DenseGNN forward and KNN graph tests.
+- `tests/test_polymer_input.py`: periodic/capped PSMILES, CSV, batching, and
+  DenseGNN forward tests.
 - `tests/run_smoke_tests.py`: no-pytest smoke runner for minimal environments.
 - `tests/reproduce_densegnn_refpaper.py`: executable download/smoke/train/full
   reproduction cases.
 
 The code path above does not require sibling repositories. External
-requirements are normal Python packages listed in `requirements.txt`.
+requirements are normal Python packages listed in `requirements.txt` or the
+optional extras in `pyproject.toml`.

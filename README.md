@@ -11,6 +11,10 @@ tasks. This repository contains the model, preprocessing, public Matbench data
 loading, and accepted 5-fold reproduction scripts needed to run the benchmark
 experiments end to end.
 
+The repository also accepts linear homopolymer repeat units written as PSMILES
+with two `*` connection points. The polymer path converts them to periodic
+PyTorch Geometric graphs and can run without 3D conformers or force fields.
+
 ## Repository Layout
 
 ```text
@@ -23,6 +27,7 @@ DenseGNN-torch/
     train.py                   training and evaluation CLI
   scripts/                     accepted 5-fold reproduction runners
   docs/reproduction_audit/     copied audit notes
+  examples/                    polymer graph/forward-pass example
   tests/                       smoke tests
 ```
 
@@ -82,6 +87,93 @@ Optional compatibility path:
 pip install -e ".[official]"
 export DENSEGNN_MATBENCH_SOURCE=matbench
 ```
+
+## Polymer PSMILES Input
+
+Install the optional RDKit dependency:
+
+```bash
+pip install -e ".[polymer]"
+```
+
+Do not replace `*` with atomic number 0 and feed it to DenseGNN: `*` is a
+polymerisation site, not an element. The default conversion follows the
+periodic-polymer-graph strategy: it removes the two dummy atoms, builds three
+repeat-unit copies, joins adjacent copies, then connects the two outer endpoints
+with one marked periodic bond. The periodic bond is graph connectivity and does
+not mean that the physical polymer is a ring.
+
+```python
+from torch_geometric.data import Batch
+
+from densegnn_torch.data import polymer_smiles_to_data
+from densegnn_torch.models import DenseGNNPolymer
+
+graph = polymer_smiles_to_data(
+    "[*]CCO[*]",                 # polyethylene-oxide repeat unit
+    repeat_count=3,
+    representation="periodic",
+    geometry="topological",     # no 3D conformer and no force field
+)
+batch = Batch.from_data_list([graph])
+prediction = DenseGNNPolymer()(batch)
+```
+
+Run the executable example:
+
+```bash
+python examples/polymer_quickstart.py --smiles "[*]CCO[*]"
+```
+
+For a CSV file, the default PSMILES column is `smiles`:
+
+```csv
+smiles,target
+[*]CC[*],1.25
+[*]CO[*],2.50
+```
+
+```python
+from densegnn_torch.data import PolymerCsvDataset
+
+dataset = PolymerCsvDataset("polymers.csv", target_columns="target")
+```
+
+A minimal single-target training loop is also included:
+
+```bash
+python examples/train_polymer_csv.py polymers.csv --epochs 20
+```
+
+For a pipeline smoke test, `examples/polymer_demo.csv` contains synthetic
+targets (they are not measured polymer properties):
+
+```bash
+python examples/train_polymer_csv.py examples/polymer_demo.csv --epochs 1
+```
+
+Three representations are available:
+
+| `representation` | handling of `*` | intended use |
+| --- | --- | --- |
+| `periodic` | remove `*`; join a trimer and add one periodic edge | recommended polymer graph |
+| `oligomer` | remove `*`; join copies but leave finite ends | ablation/baseline |
+| `capped` | replace the two outer sites with `cap_atom` (`H`, `C`, `Cl`, …) | known end groups or finite-chain baseline |
+
+`geometry="topological"` is the default and uses only the 2D bond graph: edge
+channel 0 is one bond hop and channel 1 is bond order. `geometry="2d"` uses
+RDKit depiction coordinates. `geometry="3d"` is optional, but for a periodic
+graph its closure is embedded as a ring, so it should not be interpreted as a
+physical polymer conformation. Models must be trained from scratch on polymer
+targets; crystal checkpoints are not transferable merely because the tensor
+schema is shared.
+
+The current input contract is intentionally strict: one linear homopolymer
+repeat unit and exactly two degree-one `*` atoms. Branched/cross-linked systems,
+mixtures, and stochastic copolymers require richer BigSMILES/ensemble metadata
+and are rejected instead of being silently misrepresented. See
+[`docs/POLYMER_INPUT.md`](docs/POLYMER_INPUT.md) for design rationale,
+limitations, and references.
 
 ## Run
 
